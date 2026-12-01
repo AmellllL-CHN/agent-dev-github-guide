@@ -1,11 +1,13 @@
-# Agent 开发必看：8 个开源项目的深读笔记
+# Agent 开发必看：8 个开源项目 + 10 篇一手方法论
+
+> **第一部分**是 8 个开源项目的深读（工程长什么样）；**第二部分**是 10 篇一手方法论文献（为什么这么设计）。两部分互为参照：先看产品再读原则，或者反过来都行。
 
 > 不是"收藏就完事"的清单。每个项目都按三个面拆了一遍：
 > **README 讲它解决什么痛点、核心链路怎么走** → **Releases 看迭代重心和方案在往哪偏** → **Issues/Discussions 挖线上真实 bug 和用户没说出口的需求**。
 >
 > 数据快照：2026-12-01（星数/Issue 数为当日 GitHub API 实测值，会一直变，看趋势别看绝对值）。
 
-## 速览
+## 第一部分：8 个开源项目速览
 
 | # | 项目 | 星数 | 一句话定位 | 学习重点 | 笔记 |
 |---|---|---|---|---|---|
@@ -49,10 +51,68 @@ docs/
   06-ragflow.md             文档解析与可溯源检索
   07-openhands.md           代码 Agent 的沙箱与审批
   08-mem0.md                记忆层：抽取、去重、冲突、裁剪
+
+  09-anthropic-effective-agents.md  workflow 与 agent 的分界线
+  10-context-engineering.md         上下文预算与 context rot
+  11-multi-agent-research.md        多 agent 的适用边界与失败模式
+  12-writing-tools.md               为 agent 设计工具
+  13-code-execution-mcp.md          MCP 的代码执行方案
+  14-12-factor-agents.md            生产级 agent 的 12 条约束
+  15-chip-huyen-agents.md           agent 失败模式分类学
+  16-memgpt.md                      虚拟上下文管理
+  17-react.md                       推理与行动交错
+  18-how-to-build-an-agent.md       400 行最小 agent
 ```
+
+## 第二部分：10 篇一手方法论速览
+
+| # | 资料 | 出处 | 一句话结论 | 笔记 |
+|---|---|---|---|---|
+| 9 | Building effective agents | Anthropic · 2024-12 | 能写成代码路径的，就别交给模型自主 | [09](docs/09-anthropic-effective-agents.md) |
+| 10 | Effective context engineering | Anthropic · 2025-09 | 上下文是有限预算，越长召回越差（context rot） | [10](docs/10-context-engineering.md) |
+| 11 | Multi-agent research system | Anthropic · 2025-06 | 多 agent 只在"可并行的广度检索"上划算 | [11](docs/11-multi-agent-research.md) |
+| 12 | Writing tools for agents | Anthropic · 2025-09 | 给 agent 写工具 ≠ 给开发者写 API | [12](docs/12-writing-tools.md) |
+| 13 | Code execution with MCP | Anthropic · 2025-11 | 工具太多时，给一个能调工具的代码环境 | [13](docs/13-code-execution-mcp.md) |
+| 14 | 12-Factor Agents | humanlayer | 生产 agent ≈ 确定性代码 + 关键点插 LLM | [14](docs/14-12-factor-agents.md) |
+| 15 | Agents | Chip Huyen · 2025-01 | 先量化"在哪一类上失败"，再谈行不行 | [15](docs/15-chip-huyen-agents.md) |
+| 16 | MemGPT | arXiv 2310.08560 | 上下文窗口不是内存上限，是缓存大小 | [16](docs/16-memgpt.md) |
+| 17 | ReAct | arXiv 2210.03629 | 推理与行动交错，才谈得上纠错 | [17](docs/17-react.md) |
+| 18 | How to Build an Agent | Thorsten Ball · 2025-04 | 「LLM + 一个循环 + 足够的 token」，400 行 | [18](docs/18-how-to-build-an-agent.md) |
+
+### 这 10 篇怎么读
+
+```
+18（最小循环，祛魅）
+ → 17（这个循环为什么有效）
+ → 9（什么时候不该用循环，改用 workflow）
+ → 14（要上生产，得加哪些约束）
+ → 15（怎么系统地评估失败）
+ → 10（上下文怎么管）
+ → 16（上下文管理的理论极限）
+ → 12（工具有多重要，怎么设计）
+ → 13（工具多到爆炸时的解法）
+ → 11（什么时候该拆成多个 agent）
+```
+
+先读 18 和 17，是因为**你得先有一个能跑的东西**，后面的原则才有落点。直接从 9 或 14 开始，容易变成背教条。
+
+### 两部分对照：同一件事的"原则版"和"实现版"
+
+| 主题 | 原则（第二部分） | 实现（第一部分） |
+|---|---|---|
+| 上下文管理 | 10 context engineering · 16 MemGPT | 05 Open WebUI 裁剪 · 08 Mem0 记忆 |
+| 检索与知识 | 10 即时检索 vs 预检索 | 06 RAGFlow · 03 llm-wiki |
+| 编排与自主度 | 09 workflow/agent 分界 · 14 自有控制流 | 01 Dify · 04 n8n |
+| 工具设计 | 12 writing tools · 13 code execution | 01 Dify 插件 · 02 Agents SDK |
+| 多 agent | 11 适用边界 | 02 handoff · 07 OpenHands |
+| 可靠性与评估 | 15 失败模式 · 14 无状态 reducer | 07 沙箱与审批 · 02 tracing |
 
 ## 一句话结论
 
-这 8 个项目拼起来其实是一条完整链路：
+8 个项目拼起来是一条完整的产品链路：
 **交互层（Open WebUI）→ 编排层（Dify / n8n）→ 检索层（RAGFlow）→ 记忆层（Mem0）→ 知识层（llm_wiki）→ 执行层（OpenHands）→ 抽象层（OpenAI Agents SDK）**。
-想清楚自己缺哪一层，再去读对应项目，比按星级刷一遍有效得多。
+
+10 篇文献拼起来是一条完整的**决策链**：
+**先问要不要自主（9）→ 要自主就管好上下文（10、16）→ 上下文靠工具获取，所以工具要设计（12）→ 工具太多就换代码执行（13）→ 需要铺开信息面才拆多 agent（11）→ 上线前用确定性代码收住控制流（14）→ 最后按失败模式做评估（15）→ 而这一切的起点只是一个循环（17、18）**。
+
+产品链路告诉你"缺哪个零件"，决策链告诉你"这个零件该不该装"。两条都过一遍，比按星级刷一遍有效得多。
